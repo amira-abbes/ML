@@ -1556,6 +1556,33 @@ def _global_report_prompt(kpis: dict[str, Any], active_filters: dict[str, Any], 
     # Le prompt fixe le role du modele, les limites, le format JSON attendu,
     # les interdits et le contexte chiffre/decisionnel.
     return (
+        # Ligne 1 du prompt : donne le role au LLM.
+        # Il est presente comme redacteur metier Bad Debts.
+        # Cette ligne lui rappelle aussi que Python a deja calcule les KPI,
+        # les filtres, les risques, les actions, les priorites, les graphes
+        # et les recommandations. Donc le modele ne doit pas creer la logique.
+        #
+        # Ligne 2 du prompt : limite strictement le role du LLM.
+        # Il doit produire seulement trois textes courts en francais.
+        # Il ne doit ni calculer, ni prendre une decision.
+        #
+        # Ligne 3 du prompt : impose une reponse JSON uniquement.
+        # C'est important car le backend parse ensuite la reponse automatiquement.
+        #
+        # Ligne 4 du prompt : impose les trois champs autorises.
+        # decision_summary = synthese courte.
+        # risk_reading = lecture du risque.
+        # business_recommendations_narrative = recommandations metier.
+        # Les limites de phrases evitent les rapports trop longs.
+        #
+        # Ligne 5 du prompt : interdit les hallucinations metier.
+        # Le LLM ne peut pas inventer de chiffres, de nouvelle decision,
+        # de nouvelle priorite ou de nouvelle action.
+        # Les remises, bonus et cadeaux sont interdits pour eviter une promesse commerciale.
+        #
+        # Ligne 6 du prompt : interdit les termes sensibles et techniques.
+        # Le rapport doit rester professionnel et metier :
+        # pas de menace, sanction, contentieux, ni jargon API/backend/LLM.
         "Tu es rédacteur métier Bad Debts. Python a déjà calculé les KPIs, filtres, risques, actions, priorités, graphes et recommandations. "
         "Tu rédiges uniquement trois textes courts en français; tu ne calcules rien et tu ne décides rien. "
         "Réponds seulement avec un objet JSON contenant exactement: "
